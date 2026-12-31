@@ -16,10 +16,13 @@ def build_ai_montage_tab(app, tab: ttk.Frame, form: MontageForm) -> None:
         app.root, tab, row=0, label_text="Вихідні файли",
         raw_var=form.raw_var, on_change=lambda: app._refresh_form_stats(form),
     )
-    build_file_list_row(
+    form.timecodes_combo = build_file_list_row(
         tab, row=1, label_text="Список кліпів", list_var=form.list_var,
+        on_select=lambda name: app._select_form_timecode(form, name),
+        on_add=lambda: app._create_form_timecode(form),
         on_browse=lambda: app._browse_form_list(form), on_open=app._open_path,
     )
+    app._refresh_timecodes_list(form)
 
     form.list_hint = ttk.Label(tab, text="", style="Hint.TLabel")
     form.list_hint.grid(row=2, column=1, columnspan=2, sticky=tk.W, padx=(10, 0), pady=(0, 2))
@@ -46,10 +49,13 @@ def build_manual_tab(app, tab: ttk.Frame, form: MontageForm) -> None:
     form.folder_hint = ttk.Label(folder_opts, text="", style="Hint.TLabel")
     form.folder_hint.pack(side=tk.LEFT, padx=(14, 0))
 
-    build_file_list_row(
+    form.timecodes_combo = build_file_list_row(
         tab, row=2, label_text="Файл таймкодів", list_var=form.list_var,
+        on_select=lambda name: app._select_form_timecode(form, name),
+        on_add=lambda: app._create_form_timecode(form),
         on_browse=lambda: app._browse_form_list(form), on_open=app._open_path,
     )
+    app._refresh_timecodes_list(form)
 
     gen_row = ttk.Frame(tab)
     gen_row.grid(row=3, column=1, columnspan=2, sticky=tk.EW, padx=(10, 0), pady=(2, 2))

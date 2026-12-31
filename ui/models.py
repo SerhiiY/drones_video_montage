@@ -145,6 +145,7 @@ class MontageForm:
     lbl_logo_info: ttk.Label | None = None
     btn_start: ttk.Button | None = None
     btn_gen_list: ttk.Button | None = None
+    timecodes_combo: ttk.Combobox | None = None
     blur_strength_entry: ttk.Entry | None = None
     logo_entry: ttk.Entry | None = None
     intro_widgets: list[ttk.Widget] = field(default_factory=list)

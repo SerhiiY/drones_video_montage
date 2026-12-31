@@ -25,6 +25,45 @@ def clean_path_input(raw_value: str) -> str:
     return raw_value.strip().strip('"').strip("'")
 
 
+def is_path_within(path: Path, base_dir: Path) -> bool:
+    """Перевіряє, що шлях знаходиться строго всередині base_dir (захист від виходу за межі папки)."""
+    try:
+        resolved = path.resolve()
+        base_resolved = base_dir.resolve()
+        return resolved != base_resolved and resolved.is_relative_to(base_resolved)
+    except (ValueError, OSError):
+        return False
+
+
+def ensure_named_file_in_dir(raw_name: str, base_dir: Path, extension: str) -> Path:
+    """Перевіряє ім'я файлу (без шляху і '..') та повертає шлях всередині base_dir."""
+    name = raw_name.strip()
+    if not name:
+        raise ValueError("Введіть назву файлу.")
+    if any(sep in name for sep in ("/", "\\")) or ".." in name or ":" in name:
+        raise ValueError("Назва файлу не може містити шлях, роздільники або '..'.")
+    if any(ch in name for ch in '<>"|?*'):
+        raise ValueError('Назва файлу містить неприпустимі символи (< > " | ? *).')
+    ext = extension if extension.startswith(".") else f".{extension}"
+    if not name.lower().endswith(ext.lower()):
+        name = f"{name}{ext}"
+    candidate = (base_dir / name).resolve()
+    if not is_path_within(candidate, base_dir):
+        raise ValueError(f"Збереження дозволено лише в папці:\n{base_dir}")
+    return candidate
+
+
+def list_files_in_dir(base_dir: Path, extension: str) -> list[Path]:
+    """Повертає відсортований список файлів із заданим розширенням у base_dir."""
+    if not base_dir.is_dir():
+        return []
+    ext = extension.lower() if extension.startswith(".") else f".{extension.lower()}"
+    return sorted(
+        (p for p in base_dir.iterdir() if p.is_file() and p.suffix.lower() == ext),
+        key=lambda p: p.name.lower(),
+    )
+
+
 def auto_detect_file(exts: set[str], keyword: str | None = None) -> Path | None:
     cwd = Path(".")
     files = sorted(p for p in cwd.iterdir() if p.is_file() and p.suffix.lower() in exts)

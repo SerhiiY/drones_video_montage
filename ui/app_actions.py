@@ -64,8 +64,17 @@ class AppActionsMixin:
     def _browse_pv_out(self) -> None:
         file_dialogs.browse_pv_out(self)
 
+    def _refresh_timecodes_list(self, form) -> None:
+        file_dialogs.refresh_timecodes_list(form)
+
+    def _select_form_timecode(self, form, filename: str) -> None:
+        file_dialogs.select_form_timecode(self, form, filename)
+
+    def _create_form_timecode(self, form) -> None:
+        file_dialogs.create_form_timecode(self, form)
+
     def _browse_form_list(self, form) -> None:
-        file_dialogs.browse_form_list(form)
+        file_dialogs.browse_form_list(self, form)
 
     def _browse_intro(self, form) -> None:
         file_dialogs.browse_intro(self, form)

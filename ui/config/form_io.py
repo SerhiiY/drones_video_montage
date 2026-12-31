@@ -143,4 +143,5 @@ def apply_form_config(app, form: MontageForm, mt: dict, media_only: bool = False
             lbl.config(text="")
 
     app._toggle_media_fields(form)
+    app._refresh_timecodes_list(form)
     app._refresh_form_stats(form)

@@ -4,8 +4,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
-from core.config import DATA_DIR, DEFAULT_CLIP_DUR, DEFAULT_MANUAL_LIST
-from core.paths import parse_timecode
+from core.config import DEFAULT_CLIP_DUR, DEFAULT_MANUAL_LIST, TIMECODES_DIR
+from core.paths import is_path_within, parse_timecode
 from core.timecode_generator import generate_timecodes_list
 from ui.controllers.job_validators import validate_raw_dirs
 from ui.models import MontageForm
@@ -75,12 +75,20 @@ def generate_manual_timecodes(app, form: MontageForm) -> None:
         messagebox.showerror("Перевірте папки", str(err))
         return
 
+    TIMECODES_DIR.mkdir(parents=True, exist_ok=True)
     list_raw = form.list_var.get().strip()
     if not list_raw:
-        list_path = DATA_DIR / DEFAULT_MANUAL_LIST if DATA_DIR.is_dir() else Path(DEFAULT_MANUAL_LIST)
+        list_path = TIMECODES_DIR / DEFAULT_MANUAL_LIST
         form.list_var.set(str(list_path))
     else:
         list_path = Path(list_raw)
+
+    if not is_path_within(list_path, TIMECODES_DIR):
+        messagebox.showerror(
+            "Неприпустима папка",
+            f"Файли таймкодів дозволено зберігати лише в папці:\n{TIMECODES_DIR}",
+        )
+        return
 
     append_only_new = False
     if list_path.exists() and list_path.is_file():
@@ -107,6 +115,7 @@ def generate_manual_timecodes(app, form: MontageForm) -> None:
         messagebox.showerror("Помилка генерації", str(err))
         return
 
+    app._refresh_timecodes_list(form)
     app._refresh_form_stats(form)
     mode_note = " (у випадковому порядку)" if randomize else ""
     msg = (

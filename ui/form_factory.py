@@ -19,6 +19,7 @@ from core.config import (
     DEFAULT_RAW_DIR,
     DEFAULT_SELECTED_LIST,
     DEFAULT_TRIM_END,
+    TIMECODES_DIR,
 )
 from ui.models import MontageForm
 
@@ -26,10 +27,10 @@ from ui.models import MontageForm
 def create_montage_form(name: str, is_manual: bool) -> MontageForm:
     """Створює ініціалізовану форму зі значеннями за замовчуванням."""
     if is_manual:
-        default_list = str(DATA_DIR / DEFAULT_MANUAL_LIST) if DATA_DIR.is_dir() else DEFAULT_MANUAL_LIST
+        default_list = str(TIMECODES_DIR / DEFAULT_MANUAL_LIST)
         default_out = str(DATA_DIR / DEFAULT_MANUAL_OUTPUT) if DATA_DIR.is_dir() else DEFAULT_MANUAL_OUTPUT
     else:
-        default_list = DEFAULT_SELECTED_LIST
+        default_list = str(TIMECODES_DIR / DEFAULT_SELECTED_LIST)
         default_out = DEFAULT_OUTPUT_NAME
 
     return MontageForm(

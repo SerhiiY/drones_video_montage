@@ -45,17 +45,24 @@ def build_file_list_row(
     row: int,
     label_text: str,
     list_var: tk.StringVar,
+    on_select: Callable[[str], None],
+    on_add: Callable[[], None],
     on_browse: Callable[[], None],
     on_open: Callable[[Path], None],
-) -> None:
-    """Рядок вибору та відкриття файлу списку кліпів / таймкодів."""
+) -> ttk.Combobox:
+    """Рядок вибору, створення та відкриття файлу таймкодів у папці timecodes/."""
     ttk.Label(parent, text=label_text).grid(row=row, column=0, sticky=tk.W, pady=3)
     list_row = ttk.Frame(parent)
     list_row.grid(row=row, column=1, columnspan=2, sticky=tk.EW, padx=(10, 0), pady=3)
     list_row.columnconfigure(0, weight=1)
 
-    ttk.Entry(list_row, textvariable=list_var).grid(row=0, column=0, sticky=tk.EW)
-    ttk.Button(list_row, text="Огляд...", command=on_browse).grid(row=0, column=1, padx=(6, 0))
+    combo = ttk.Combobox(list_row, state="readonly")
+    combo.grid(row=0, column=0, sticky=tk.EW)
+    combo.bind("<<ComboboxSelected>>", lambda _e: on_select(combo.get()))
+
+    ttk.Button(list_row, text="Додати...", command=on_add).grid(row=0, column=1, padx=(6, 0))
+    ttk.Button(list_row, text="Огляд...", command=on_browse).grid(row=0, column=2, padx=(6, 0))
     ttk.Button(
         list_row, text="Відкрити", command=lambda: on_open(Path(list_var.get()))
-    ).grid(row=0, column=2, padx=(6, 0))
+    ).grid(row=0, column=3, padx=(6, 0))
+    return combo

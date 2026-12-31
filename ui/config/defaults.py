@@ -22,6 +22,7 @@ from core.config import (
     DEFAULT_RAW_DIR,
     DEFAULT_SELECTED_LIST,
     DEFAULT_TRIM_END,
+    TIMECODES_DIR,
     VIDEO_EXTS,
 )
 from core.paths import auto_detect_file
@@ -37,14 +38,14 @@ def reset_form_defaults(
 ) -> None:
     form.raw_var.set(DEFAULT_RAW_DIR)
     if form.is_manual:
-        form.list_var.set(str(DATA_DIR / DEFAULT_MANUAL_LIST) if DATA_DIR.is_dir() else DEFAULT_MANUAL_LIST)
+        form.list_var.set(str(TIMECODES_DIR / DEFAULT_MANUAL_LIST))
         form.output_var.set(str(DATA_DIR / DEFAULT_MANUAL_OUTPUT) if DATA_DIR.is_dir() else DEFAULT_MANUAL_OUTPUT)
         if form.recursive_var is not None:
             form.recursive_var.set(False)
         if form.randomize_var is not None:
             form.randomize_var.set(False)
     else:
-        form.list_var.set(DEFAULT_SELECTED_LIST)
+        form.list_var.set(str(TIMECODES_DIR / DEFAULT_SELECTED_LIST))
         form.output_var.set(DEFAULT_OUTPUT_NAME)
 
     form.clip_dur_var.set(str(DEFAULT_CLIP_DUR))

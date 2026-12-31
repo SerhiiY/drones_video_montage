@@ -3,9 +3,16 @@
 import tkinter as tk
 from tkinter import ttk
 
-from core.config import CONFIG_FILE
+from core.config import CONFIGS_DIR, DEFAULT_CONFIG_NAME
 from ui.app_actions import AppActionsMixin
-from ui.config import apply_auto_defaults, load_app_config, reset_app_config, save_app_config
+from ui.config import (
+    apply_auto_defaults,
+    create_app_config,
+    load_initial_config,
+    reset_app_config,
+    save_app_config,
+    select_app_config,
+)
 from ui.controllers.worker import JobRunner
 from ui.form_factory import create_montage_form
 from ui.styles import setup_styles
@@ -27,12 +34,13 @@ class MontageApp(AppActionsMixin):
         self._log_visible = True
         self._last_focus_refresh = False
         self._pv_clips_count = 0
+        self.active_config_path = CONFIGS_DIR / DEFAULT_CONFIG_NAME
+        self.cfg_var = tk.StringVar()
 
         setup_styles()
         self._build_ui()
         apply_auto_defaults(self)
-        if CONFIG_FILE.exists():
-            load_app_config(self)
+        load_initial_config(self)
 
         self.root.bind("<FocusIn>", self._on_root_focus_in)
 
@@ -42,6 +50,21 @@ class MontageApp(AppActionsMixin):
 
         top_bar = ttk.Frame(main)
         top_bar.pack(fill=tk.X, pady=(0, 4))
+
+        ttk.Label(top_bar, text="Конфіг:").pack(side=tk.LEFT, padx=(0, 6))
+        self.cfg_combo = ttk.Combobox(
+            top_bar, textvariable=self.cfg_var, state="readonly", width=26,
+        )
+        self.cfg_combo.pack(side=tk.LEFT)
+        self.cfg_combo.bind(
+            "<<ComboboxSelected>>",
+            lambda _e: select_app_config(self, self.cfg_var.get()),
+        )
+        ttk.Button(
+            top_bar, text="Додати...", style="Small.TButton",
+            command=lambda: create_app_config(self),
+        ).pack(side=tk.LEFT, padx=(6, 0))
+
         ttk.Button(
             top_bar, text="Скинути", style="Small.TButton",
             command=lambda: reset_app_config(self),

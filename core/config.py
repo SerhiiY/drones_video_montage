@@ -5,7 +5,10 @@ from pathlib import Path
 # Корінь проєкту (папка з .bat та точками входу)
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
-CONFIG_FILE = ROOT_DIR / "montage_config.json"
+CONFIGS_DIR = ROOT_DIR / "montage_configs"
+TIMECODES_DIR = ROOT_DIR / "timecodes"
+DEFAULT_CONFIG_NAME = "montage_config.json"
+CONFIG_FILE = ROOT_DIR / DEFAULT_CONFIG_NAME
 
 # === ПАРАМЕТРИ ФІНАЛЬНОГО ВІДЕО ===
 # Для вертикального Reels/TikTok поміняйте на 1080, 1920

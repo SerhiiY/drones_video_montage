@@ -3,12 +3,13 @@
 from pathlib import Path
 
 from core.config import (
-    DATA_DIR,
     DEFAULT_BLUR_STRENGTH,
     DEFAULT_MANUAL_LIST,
     DEFAULT_MUSIC_VOLUME,
+    TIMECODES_DIR,
 )
 from core.filters import LogoOverlay
+from core.paths import is_path_within
 from core.timecode_generator import generate_timecodes_list
 from ui.controllers.validators import parse_nonneg_float, validate_bumper, validate_raw_dirs
 from ui.models import MontageForm, blur_preset_key, get_effective_logos
@@ -20,12 +21,17 @@ def extract_montage_params(app, form: MontageForm) -> dict:
 
     list_raw = form.list_var.get().strip()
     if not list_raw and form.is_manual:
-        list_raw = str(DATA_DIR / DEFAULT_MANUAL_LIST if DATA_DIR.is_dir() else Path(DEFAULT_MANUAL_LIST))
+        TIMECODES_DIR.mkdir(parents=True, exist_ok=True)
+        list_raw = str(TIMECODES_DIR / DEFAULT_MANUAL_LIST)
         form.list_var.set(list_raw)
 
     selected_list = Path(list_raw)
     if not selected_list.exists() or not selected_list.is_file():
         if form.is_manual:
+            if not is_path_within(selected_list, TIMECODES_DIR):
+                raise ValueError(
+                    f"Файли таймкодів дозволено зберігати лише в папці:\n{TIMECODES_DIR}"
+                )
             recursive = bool(form.recursive_var.get()) if form.recursive_var else False
             randomize = bool(form.randomize_var.get()) if form.randomize_var else False
             _, total = generate_timecodes_list(
@@ -33,6 +39,7 @@ def extract_montage_params(app, form: MontageForm) -> dict:
                 recursive=recursive, randomize=randomize, append_only_new=False,
             )
             app._append_log(f"[РУЧНИЙ] Автоматично створено файл таймкодів ({total} кліпів): {selected_list}")
+            app._refresh_timecodes_list(form)
             app._refresh_form_stats(form)
         else:
             raise ValueError(f"Файл списку кліпів не знайдено:\n{selected_list}")
