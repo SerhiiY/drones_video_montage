@@ -5,7 +5,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox
 
 from core.config import DEFAULT_MANUAL_LIST, DEFAULT_MANUAL_OUTPUT, DEFAULT_OUTPUT_NAME
-from ui.models import MontageForm
+from ui.models import LogoConfig, MontageForm, default_logo_position, sync_form_logo_display
 
 _VIDEO_TYPES = [("Відео", "*.mp4 *.mov *.mkv *.avi *.ts *.m4v *.webm"), ("Усі файли", "*.*")]
 _AUDIO_TYPES = [("Аудіо", "*.mp3 *.wav *.m4a *.aac *.flac *.ogg"), ("Усі файли", "*.*")]
@@ -56,11 +56,23 @@ def browse_music(app, form: MontageForm) -> None:
 
 
 def browse_logo(app, form: MontageForm) -> None:
-    f = filedialog.askopenfilename(title="Оберіть файл логотипу (PNG/JPG/WebP)", filetypes=_IMAGE_TYPES)
-    if f:
-        form.logo_file_var.set(f)
-        form.use_logo.set(True)
-        app._toggle_media_fields(form)
+    files = filedialog.askopenfilenames(
+        title="Оберіть один або кілька файлів логотипів (PNG/JPG/WebP)",
+        filetypes=_IMAGE_TYPES,
+    )
+    if not files:
+        return
+    if len(files) == 1 and len(form.logos) == 1:
+        form.logos[0].file = files[0]
+    else:
+        form.logos = [
+            LogoConfig(file=f, x=x, y=y)
+            for idx, f in enumerate(files)
+            for x, y in (default_logo_position(idx),)
+        ]
+    sync_form_logo_display(form)
+    form.use_logo.set(True)
+    app._toggle_media_fields(form)
 
 
 def browse_form_output(form: MontageForm) -> None:

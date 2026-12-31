@@ -1,7 +1,7 @@
 """Форматування підсумкового інфоблоку біля кнопки «Зібрати монтаж»."""
 
 from core.config import BLUR_PRESETS, FINAL_FPS, FINAL_H, FINAL_W
-from ui.models import MontageForm, blur_preset_key
+from ui.models import MontageForm, blur_preset_key, get_effective_logos
 
 
 def format_mmss(seconds: float) -> str:
@@ -80,8 +80,12 @@ def set_form_summary(
     blur_name = _short_blur_name(form)
     if blur_name:
         tags.append(f"Блюр: {blur_name}")
-    if form.use_logo.get() and form.logo_file_var.get().strip():
-        tags.append("Лого")
+    if form.use_logo.get():
+        active_logos = get_effective_logos(form)
+        if len(active_logos) == 1:
+            tags.append("Лого")
+        elif len(active_logos) > 1:
+            tags.append(f"Лого ({len(active_logos)})")
     tags.append(f"{FINAL_W}×{FINAL_H} {FINAL_FPS}fps")
 
     form.total_hint.config(text=main_text)

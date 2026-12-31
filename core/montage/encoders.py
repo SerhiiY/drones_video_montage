@@ -1,6 +1,7 @@
 """Кодування окремих кліпів (без звуку) та заставок інтро/аутро (зі звуком)."""
 
 import threading
+from collections.abc import Sequence
 from pathlib import Path
 
 from core.config import (
@@ -11,7 +12,13 @@ from core.config import (
 )
 from core.ffmpeg_text import escape_drawtext, find_font_filter
 from core.ffmpeg_utils import has_audio_stream, run_ffmpeg
-from core.filters import base_video_filter, build_clip_filter_complex, resolve_blur_preset
+from core.filters import (
+    LogoOverlay,
+    base_video_filter,
+    build_clip_filter_complex,
+    normalize_logos,
+    resolve_blur_preset,
+)
 
 _VIDEO_CODEC = [
     "-c:v", "libx264", "-preset", VIDEO_PRESET, "-crf", VIDEO_CRF,
@@ -28,6 +35,7 @@ def encode_clip_silent(
     label: str | None = None,
     blur_preset: str = DEFAULT_BLUR_PRESET,
     blur_strength: int = DEFAULT_BLUR_STRENGTH,
+    logos: Sequence[LogoOverlay] | None = None,
     logo_file: Path | None = None,
     logo_x: float = DEFAULT_LOGO_X,
     logo_y: float = DEFAULT_LOGO_Y,
@@ -37,12 +45,23 @@ def encode_clip_silent(
 ) -> None:
     """Точна покадрова обрізка (-ss після -i не збивається на ключових кадрах)."""
     effective_blur = resolve_blur_preset(blur_preset, filename=src.name)
-    fc = build_clip_filter_complex(
-        blur_preset=effective_blur, blur_strength=blur_strength,
-        has_logo=logo_file is not None, logo_x=logo_x, logo_y=logo_y,
-        logo_scale=logo_scale, logo_opacity=logo_opacity, label=label,
+    active_logos = normalize_logos(
+        logos=logos,
+        logo_file=logo_file,
+        logo_x=logo_x,
+        logo_y=logo_y,
+        logo_scale=logo_scale,
+        logo_opacity=logo_opacity,
     )
-    input_args = ["-i", str(src)] + (["-i", str(logo_file)] if logo_file is not None else [])
+    fc = build_clip_filter_complex(
+        blur_preset=effective_blur,
+        blur_strength=blur_strength,
+        logos=active_logos,
+        label=label,
+    )
+    input_args = ["-i", str(src)]
+    for lg in active_logos:
+        input_args.extend(["-i", str(lg.file)])
 
     if fc is not None:
         filter_args = ["-filter_complex", fc, "-map", "[vout]"]

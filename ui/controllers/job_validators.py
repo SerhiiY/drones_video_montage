@@ -5,16 +5,13 @@ from pathlib import Path
 from core.config import (
     DATA_DIR,
     DEFAULT_BLUR_STRENGTH,
-    DEFAULT_LOGO_OPACITY,
-    DEFAULT_LOGO_SCALE,
-    DEFAULT_LOGO_X,
-    DEFAULT_LOGO_Y,
     DEFAULT_MANUAL_LIST,
     DEFAULT_MUSIC_VOLUME,
 )
+from core.filters import LogoOverlay
 from core.timecode_generator import generate_timecodes_list
 from ui.controllers.validators import parse_nonneg_float, validate_bumper, validate_raw_dirs
-from ui.models import MontageForm, blur_preset_key
+from ui.models import MontageForm, blur_preset_key, get_effective_logos
 
 
 def extract_montage_params(app, form: MontageForm) -> dict:
@@ -75,18 +72,24 @@ def extract_montage_params(app, form: MontageForm) -> dict:
         music_start = parse_nonneg_float(form.music_start_var.get(), "Музика: старт", min_val=0.0)
         music_volume = parse_nonneg_float(form.music_vol_var.get(), "Музика: гучність", min_val=0.0)
 
-    logo_file, logo_x, logo_y, logo_scale, logo_opacity = (
-        None, DEFAULT_LOGO_X, DEFAULT_LOGO_Y, DEFAULT_LOGO_SCALE, DEFAULT_LOGO_OPACITY
-    )
+    logo_overlays: list[LogoOverlay] = []
     if form.use_logo.get():
-        logo_raw = form.logo_file_var.get().strip()
-        logo_file = Path(logo_raw) if logo_raw else None
-        if logo_file is None or not logo_file.exists() or not logo_file.is_file():
-            raise ValueError(f"Файл логотипу не знайдено:\n{logo_raw or '(порожньо)'}")
-        logo_x = max(0.0, min(1.0, float(form.logo_x_var.get())))
-        logo_y = max(0.0, min(1.0, float(form.logo_y_var.get())))
-        logo_scale = max(2.0, min(60.0, float(form.logo_scale_var.get())))
-        logo_opacity = max(0.05, min(1.0, float(form.logo_opacity_var.get())))
+        effective_logos = get_effective_logos(form)
+        if not effective_logos:
+            raise ValueError("Увімкнено логотипи, але не обрано жодного файлу логотипу.")
+        for idx, lg in enumerate(effective_logos, 1):
+            logo_path = Path(lg.file)
+            if not logo_path.exists() or not logo_path.is_file():
+                raise ValueError(f"Файл логотипу #{idx} не знайдено:\n{lg.file}")
+            logo_overlays.append(
+                LogoOverlay(
+                    file=logo_path,
+                    x=max(0.0, min(1.0, float(lg.x))),
+                    y=max(0.0, min(1.0, float(lg.y))),
+                    scale=max(2.0, min(60.0, float(lg.scale))),
+                    opacity=max(0.05, min(1.0, float(lg.opacity))),
+                )
+            )
 
     out_raw = form.output_var.get().strip()
     if not out_raw:
@@ -99,8 +102,7 @@ def extract_montage_params(app, form: MontageForm) -> dict:
         "trim_end": parse_nonneg_float(form.trim_end_var.get(), "Обрізка кінця", min_val=0.0),
         "debug_labels": form.debug_var.get(),
         "blur_preset": blur_preset, "blur_strength": blur_strength,
-        "logo_file": logo_file, "logo_x": logo_x, "logo_y": logo_y,
-        "logo_scale": logo_scale, "logo_opacity": logo_opacity,
+        "logos": logo_overlays,
         "intro_file": intro_file, "intro_start": intro_start, "intro_dur": intro_dur,
         "outro_file": outro_file, "outro_start": outro_start, "outro_dur": outro_dur,
         "music_file": music_file, "music_start": music_start, "music_volume": music_volume,

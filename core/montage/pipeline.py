@@ -11,6 +11,7 @@ from core.config import (
     DEFAULT_MUSIC_VOLUME, DEFAULT_TRIM_END, TEMP_DIR,
 )
 from core.ffmpeg_utils import get_duration
+from core.filters import LogoOverlay
 from core.montage.audio import attach_music_to_clips, concat_segments
 from core.montage.clip_stage import encode_all_clips
 from core.montage.encoders import encode_bumper_with_audio
@@ -27,6 +28,7 @@ def run_montage_job(
     debug_labels: bool = False,
     blur_preset: str = DEFAULT_BLUR_PRESET,
     blur_strength: int = DEFAULT_BLUR_STRENGTH,
+    logos: Sequence[LogoOverlay] | None = None,
     logo_file: Path | None = None,
     logo_x: float = DEFAULT_LOGO_X, logo_y: float = DEFAULT_LOGO_Y,
     logo_scale: float = DEFAULT_LOGO_SCALE, logo_opacity: float = DEFAULT_LOGO_OPACITY,
@@ -69,7 +71,7 @@ def run_montage_job(
         clip_segments, done = encode_all_clips(
             entries=entries, raw_dir=raw_dir, trim_end=trim_end, debug_labels=debug_labels,
             blur_preset=blur_preset, blur_strength=blur_strength,
-            logo_file=logo_file, logo_x=logo_x, logo_y=logo_y,
+            logos=logos, logo_file=logo_file, logo_x=logo_x, logo_y=logo_y,
             logo_scale=logo_scale, logo_opacity=logo_opacity,
             max_clips_dur=max_clips_dur, log=log, on_step=_step, cancel_event=cancel_event,
         )

@@ -72,6 +72,10 @@ BLUR_FILENAME_RULES: list[tuple[str, str]] = [
     (r"черешн|cherry", "osd_cherry"),
     (r"стр[іи]кс|strix", "osd_strix"),
     (r"шрайк|shrike|бета[\s_-]+аналог|аналог[\s_-]+бета|\bаналог\b|\banalog\b", "osd_shrike"),
+    (r"(?:ст[іи]нг|sting)[\s_-]+(?:альфа|alpha)", "osd_sting_alpha"),
+    (r"ст[іи]нг|sting", "osd_sting"),
+    (r"(?:p1[\s_-]*sun|п[іи]сюн|vb140)[\s_-]+(?:obs|грифон|gryphon|в[іи]кн)", "osd_p1sun_obs"),
+    (r"p1[\s_-]*sun|п[іи]сюн|vb140", "osd_p1sun"),
     (r"мав[іи]к|mavic|\bdji\b", "mavic"),
 ]
 
@@ -146,6 +150,50 @@ BLUR_PRESETS: dict[str, tuple[str, list[tuple[float, float, float, float]] | str
                 (0.245, 0.602, 0.118, 0.066),  # S XX (троттл / швидкість)
                 (0.412, 0.602, 0.198, 0.066),  # ALT XX.Xm (висота)
             ],
+        },
+    ),
+    "osd_sting": (
+        "Стінг — OSD + місцевість (Онікс)",
+        {
+            "mode": "osd_terrain",
+            "keep_sharp": [
+                (0.294, 0.180, 0.362, 0.710),  # вікно цілі по центру кадру Sting (695×724)
+                (0.425, 0.080, 0.095, 0.044),  # назва борту STING (до pad)
+            ],
+            "force_blur": [],
+        },
+    ),
+    "osd_sting_alpha": (
+        "Стінг Альфа — OSD + місцевість",
+        {
+            "mode": "osd_terrain",
+            "keep_sharp": [
+                (0.285, 0.195, 0.430, 0.715),  # вікно цілі Sting Альфа (до y=0.91)
+                (0.445, 0.068, 0.095, 0.044),  # назва борту STING
+            ],
+            "force_blur": [],
+        },
+    ),
+    "osd_p1sun": (
+        "P1-Sun — OSD + місцевість (повний екран)",
+        {
+            "mode": "osd_terrain",
+            "keep_sharp": [
+                (0.235, 0.205, 0.530, 0.630),  # вікно цілі P1-Sun повний екран
+                (0.400, 0.870, 0.180, 0.065),  # назва борту VB140
+            ],
+            "force_blur": [],
+        },
+    ),
+    "osd_p1sun_obs": (
+        "P1-Sun OBS — OSD + місцевість (Грифон / вікно)",
+        {
+            "mode": "osd_terrain",
+            "keep_sharp": [
+                (0.268, 0.255, 0.415, 0.525),  # вікно цілі P1-Sun у вікні OBS (без 4-значної висоти справа)
+                (0.398, 0.790, 0.148, 0.065),  # назва борту VB140
+            ],
+            "force_blur": [],
         },
     ),
     "bottom": (

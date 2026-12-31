@@ -37,6 +37,7 @@
     "music_start": "0.0",
     "music_vol": "1.0",
     "use_logo": false,
+    "logos": [],
     "logo_file": "",
     "logo_x": 0.84,
     "logo_y": 0.04,
@@ -62,10 +63,19 @@
     "outro_start": "0.0",
     "outro_dur": "5.00",
     "use_music": true,
-    "music_file": "F:/БПЛА БАТАРЕЯ НОВИЙ/Монтаж/music.mp3",
+    "music_file": "F:/БПЛА БАТАРЕЯ НОВИЙ/Монтаж/Музика для відео/Ethan Meixsell - Collision.mp3",
     "music_start": "0.0",
     "music_vol": "1.0",
     "use_logo": true,
+    "logos": [
+      {
+        "file": "F:\\БПЛА БАТАРЕЯ НОВИЙ\\Монтаж\\Янголи відплати шеврон.jpg",
+        "x": 0.01,
+        "y": 0.2433,
+        "scale": 24.6,
+        "opacity": 1.0
+      }
+    ],
     "logo_file": "F:\\БПЛА БАТАРЕЯ НОВИЙ\\Монтаж\\Янголи відплати шеврон.jpg",
     "logo_x": 0.01,
     "logo_y": 0.2433,

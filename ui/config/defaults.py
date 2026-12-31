@@ -66,6 +66,7 @@ def reset_form_defaults(
             lbl.config(text="")
 
     form.use_logo.set(False)
+    form.logos.clear()
     form.logo_file_var.set("")
     form.logo_x_var.set(DEFAULT_LOGO_X)
     form.logo_y_var.set(DEFAULT_LOGO_Y)

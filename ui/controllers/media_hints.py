@@ -1,21 +1,32 @@
 """Текстові підказки поруч із полями інтро, аутро, музики та логотипу."""
 
-from core.config import FINAL_H, FINAL_W
+from pathlib import Path
+
 from core.paths import parse_timecode
-from ui.models import MontageForm
+from ui.models import MontageForm, get_effective_logos, plural_logos
 
 
 def update_logo_hint(form: MontageForm) -> None:
     if form.lbl_logo_info is None:
         return
-    if not form.use_logo.get() or not form.logo_file_var.get().strip():
-        form.lbl_logo_info.config(text="")
+    logos = get_effective_logos(form)
+    if not logos:
+        form.lbl_logo_info.config(text="Не вибрано")
         return
-    scale = form.logo_scale_var.get()
-    op = form.logo_opacity_var.get() * 100.0
-    lx = int(round(form.logo_x_var.get() * FINAL_W))
-    ly = int(round(form.logo_y_var.get() * FINAL_H))
-    form.lbl_logo_info.config(text=f"{scale:.0f}% • {op:.0f}% ({lx},{ly})")
+
+    suffix = "" if form.use_logo.get() else " (вимкнено)"
+    if len(logos) == 1:
+        lg = logos[0]
+        name = Path(lg.file).name
+        if len(name) > 36:
+            name = name[:33] + "..."
+        op = lg.opacity * 100.0
+        form.lbl_logo_info.config(text=f"{name} ({lg.scale:.0f}%, {op:.0f}%){suffix}")
+    else:
+        names = ", ".join(Path(lg.file).name for lg in logos)
+        if len(names) > 48:
+            names = names[:45] + "..."
+        form.lbl_logo_info.config(text=f"{plural_logos(len(logos))}: {names}{suffix}")
 
 
 def update_media_hints(app, form: MontageForm, clips_block_dur: float) -> None:

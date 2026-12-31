@@ -2,11 +2,25 @@
 
 from pathlib import Path
 
-from core.config import BLUR_PRESETS
-from ui.models import MontageForm, blur_preset_key
+from core.config import (
+    BLUR_PRESETS,
+    DEFAULT_LOGO_OPACITY,
+    DEFAULT_LOGO_SCALE,
+    DEFAULT_LOGO_X,
+    DEFAULT_LOGO_Y,
+)
+from ui.models import (
+    LogoConfig,
+    MontageForm,
+    blur_preset_key,
+    get_effective_logos,
+    sync_form_logo_display,
+)
 
 
 def collect_form_config(form: MontageForm) -> dict:
+    logos = get_effective_logos(form)
+    first_logo = logos[0] if logos else None
     data = {
         "raw_dir": form.raw_var.get(),
         "selected_list": form.list_var.get(),
@@ -29,11 +43,13 @@ def collect_form_config(form: MontageForm) -> dict:
         "music_start": form.music_start_var.get(),
         "music_vol": form.music_vol_var.get(),
         "use_logo": form.use_logo.get(),
-        "logo_file": form.logo_file_var.get(),
-        "logo_x": round(form.logo_x_var.get(), 4),
-        "logo_y": round(form.logo_y_var.get(), 4),
-        "logo_scale": round(form.logo_scale_var.get(), 2),
-        "logo_opacity": round(form.logo_opacity_var.get(), 3),
+        "logos": [lg.to_dict() for lg in logos],
+        # Зворотна сумісність зі старим форматом одного логотипу
+        "logo_file": first_logo.file if first_logo else "",
+        "logo_x": round(first_logo.x, 4) if first_logo else DEFAULT_LOGO_X,
+        "logo_y": round(first_logo.y, 4) if first_logo else DEFAULT_LOGO_Y,
+        "logo_scale": round(first_logo.scale, 2) if first_logo else DEFAULT_LOGO_SCALE,
+        "logo_opacity": round(first_logo.opacity, 3) if first_logo else DEFAULT_LOGO_OPACITY,
         "output": form.output_var.get(),
     }
     if form.recursive_var is not None:
@@ -84,22 +100,34 @@ def apply_form_config(app, form: MontageForm, mt: dict, media_only: bool = False
         ("music_file", form.music_file_var),
         ("music_start", form.music_start_var),
         ("music_vol", form.music_vol_var),
-        ("logo_file", form.logo_file_var),
     ):
         if key in mt:
             var.set(str(mt[key]))
 
-    for key, var, lo, hi in (
-        ("logo_x", form.logo_x_var, 0.0, 1.0),
-        ("logo_y", form.logo_y_var, 0.0, 1.0),
-        ("logo_scale", form.logo_scale_var, 2.0, 60.0),
-        ("logo_opacity", form.logo_opacity_var, 0.05, 1.0),
-    ):
-        if key in mt:
-            try:
-                var.set(max(lo, min(hi, float(mt[key]))))
-            except (TypeError, ValueError):
-                pass
+    # Завантаження списку логотипів (з міграцією старого формату logo_file)
+    loaded_logos: list[LogoConfig] = []
+    if "logos" in mt and isinstance(mt["logos"], list):
+        for raw_item in mt["logos"]:
+            parsed = LogoConfig.from_dict(raw_item)
+            if parsed is not None:
+                loaded_logos.append(parsed)
+    else:
+        legacy_file = str(mt.get("logo_file", "")).strip()
+        if legacy_file:
+            legacy = LogoConfig.from_dict(
+                {
+                    "file": legacy_file,
+                    "x": mt.get("logo_x", DEFAULT_LOGO_X),
+                    "y": mt.get("logo_y", DEFAULT_LOGO_Y),
+                    "scale": mt.get("logo_scale", DEFAULT_LOGO_SCALE),
+                    "opacity": mt.get("logo_opacity", DEFAULT_LOGO_OPACITY),
+                }
+            )
+            if legacy is not None:
+                loaded_logos.append(legacy)
+
+    form.logos = loaded_logos
+    sync_form_logo_display(form)
 
     app._update_logo_hint(form)
     for path_str, lbl in (

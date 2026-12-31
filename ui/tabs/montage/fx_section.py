@@ -75,23 +75,21 @@ def build_fx_section(app, tab: ttk.Frame, form: MontageForm, row: int) -> None:
     form.blur_strength_entry.pack(side=tk.LEFT)
     r += 1
 
-    # Рядок: Логотип
+    # Рядок: Логотипи
     ttk.Checkbutton(
-        box, text="Логотип", variable=form.use_logo,
+        box, text="Логотипи", variable=form.use_logo,
         command=lambda: app._toggle_media_fields(form),
     ).grid(row=r, column=0, sticky=tk.W, pady=3)
 
-    ent_logo = ttk.Entry(box, textvariable=form.logo_file_var)
-    ent_logo.grid(row=r, column=1, sticky=tk.EW, padx=(10, 4), pady=3)
-
-    btn_logo = ttk.Button(box, text="...", width=3, command=lambda: app._browse_logo(form))
-    btn_logo.grid(row=r, column=2, pady=3)
+    logo_row = ttk.Frame(box)
+    logo_row.grid(row=r, column=1, columnspan=4, sticky=tk.EW, padx=(10, 0), pady=3)
 
     ttk.Button(
-        box, text="Розмістити...", style="Small.TButton",
+        logo_row, text="Налаштувати...", style="Small.TButton",
         command=lambda: app._open_logo_placer(form),
-    ).grid(row=r, column=3, padx=(6, 0), pady=3)
+    ).pack(side=tk.LEFT)
 
-    form.lbl_logo_info = ttk.Label(box, text="", style="Hint.TLabel", width=18)
-    form.lbl_logo_info.grid(row=r, column=4, padx=(8, 0), sticky=tk.W, pady=3)
-    form.logo_widgets = [ent_logo, btn_logo]
+    form.lbl_logo_info = ttk.Label(logo_row, text="", style="Hint.TLabel")
+    form.lbl_logo_info.pack(side=tk.LEFT, padx=(10, 0))
+    form.logo_entry = None
+    form.logo_widgets = []
